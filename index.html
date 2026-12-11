@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LexiMine Studio — Customer Review Sentiment Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+    <!-- Ambient Animated Background -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="ambient-grid"></div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/>
+                        <path d="M9 22h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">LexiMine Studio</div>
+                    <div class="brand-sub">Sentiment Analysis Studio</div>
+                </div>
+            </div>
+
+            <div class="nav-section-label">Sentiment Analysis</div>
+            <nav class="nav-list" id="nav-list">
+                <button class="nav-btn active" data-tab="overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    <span>Overview &amp; Analytics</span>
+                </button>
+                <button class="nav-btn" data-tab="analyzer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+                    <span>Live Analyzer</span>
+                    <span class="nav-badge">NLP</span>
+                </button>
+                <button class="nav-btn" data-tab="preprocessing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    <span>Preprocessing Lab</span>
+                </button>
+                <button class="nav-btn" data-tab="models">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    <span>Model Arena</span>
+                    <span class="nav-badge" id="badge-model-count">4</span>
+                </button>
+                <button class="nav-btn" data-tab="dataset">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    <span>Dataset Explorer</span>
+                    <span class="nav-badge" id="badge-row-count">600</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="engine-status-card">
+                    <div class="status-row">
+                        <span class="pulse-dot"></span>
+                        <span id="sidebar-engine-status">Pipeline Active</span>
+                    </div>
+                    <div class="status-meta" id="sidebar-engine-meta">
+                        Best: —<br/>
+                        Vocab: — terms
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div>
+                        <h1 class="page-heading" id="topbar-title">Overview &amp; Analytics</h1>
+                        <div class="page-subtitle" id="topbar-subtitle">Customer Review Sentiment Analysis</div>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn" id="btn-retrain-top" title="Retrain all 4 classifiers with current preprocessing settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span>Retrain Models</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-goto-analyzer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Live Predict</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <!-- =========================================================
+                     TAB 1: OVERVIEW & ANALYTICS
+                     ========================================================= -->
+                <section class="tab-panel active" id="tab-overview">
+                    <div class="hero-banner">
+                        <div>
+                            <div class="hero-tag">Customer Review Analytics</div>
+                            <h2 class="hero-title">Customer Review Sentiment Dashboard</h2>
+                            <p class="hero-desc">
+                                Use text-mining techniques to classify customer reviews as positive, negative, or neutral.
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn btn-cyan" onclick="window.AppActions.switchTab('models')">Inspect Model Arena</button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="card kpi-card" style="--kpi-glow: rgba(47, 184, 115, 0.14);">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Best Test Accuracy</span>
+                                <div class="kpi-icon" style="background:var(--pos-soft); color:var(--pos);">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-best-acc">0.0%</div>
+                            <div class="kpi-foot" id="kpi-best-acc-sub">Model: —</div>
+                        </div>
+
+                        <div class="card kpi-card" style="--kpi-glow: rgba(50, 158, 170, 0.14);">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Best Macro F1-Score</span>
+                                <div class="kpi-icon" style="background:var(--neu-soft); color:var(--neu);">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-best-f1">0.0%</div>
+                            <div class="kpi-foot" id="kpi-best-f1-sub">Balanced 3-class metric</div>
+                        </div>
+
+                        <div class="card kpi-card" style="--kpi-glow: rgba(50, 158, 170, 0.12);">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Review Dataset</span>
+                                <div class="kpi-icon" style="background:var(--neu-soft); color:var(--neu);">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-corpus-count">0</div>
+                            <div class="kpi-foot" id="kpi-corpus-sub">Train / Test Stratified</div>
+                        </div>
+
+                        <div class="card kpi-card" style="--kpi-glow: rgba(120, 145, 132, 0.12);">
+                            <div class="kpi-top">
+                                <span class="kpi-label">TF-IDF Feature Space</span>
+                                <div class="kpi-icon" style="background:var(--bg-elevated); color:var(--text-secondary);">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value" id="kpi-vocab-size">0</div>
+                            <div class="kpi-foot" id="kpi-vocab-sub">Unigrams &amp; Bigrams</div>
+                        </div>
+                    </div>
+
+                    <!-- Overview Charts Row 1 -->
+                    <div class="grid-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Monthly Sentiment Trends</div>
+                                    <div class="card-desc">Monthly review volume by sentiment</div>
+                                </div>
+                            </div>
+                            <div class="chart-box" id="chart-monthly-trend"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Sentiment Snapshot</div>
+                                    <div class="card-desc">Overall distribution across customer reviews</div>
+                                </div>
+                                <span class="pill pill-cyan">3 Classes</span>
+                            </div>
+                            <div class="chart-box" id="chart-class-donut"></div>
+                        </div>
+                    </div>
+
+                    <!-- Category Performance -->
+                    <div class="card category-performance-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Sentiment by Product Category</div>
+                                <div class="card-desc">Review sentiment mix and volume for each category</div>
+                            </div>
+                            <span class="pill pill-indigo">Category performance</span>
+                        </div>
+                        <div class="chart-box" id="chart-category-sentiment"></div>
+                    </div>
+
+                    <!-- Ratings and recent feedback -->
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Rating vs. Sentiment</div>
+                                    <div class="card-desc">Compare customer star ratings with review sentiment</div>
+                                </div>
+                                <span class="pill pill-neu">No rating features</span>
+                            </div>
+                            <div class="chart-box" id="chart-rating-sentiment"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Recent Feedback</div>
+                                    <div class="card-desc">Latest customer reviews in the current dataset</div>
+                                </div>
+                                <button class="btn btn-sm" onclick="window.AppActions.switchTab('dataset')">View dataset</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="recent-reviews-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Review</th>
+                                            <th>Sentiment</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="overview-recent-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     TAB 2: LIVE SENTIMENT ANALYZER
+                     ========================================================= -->
+                <section class="tab-panel" id="tab-analyzer">
+                    <div class="grid-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Interactive Review Classifier</div>
+                                    <div class="card-desc">Type or choose a customer review to see real-time classification &amp; token attribution</div>
+                                </div>
+                                <select class="select-input" id="analyzer-model-select" aria-label="Select Classifier">
+                                    <option value="pretrained">CSV-trained Logistic Regression (binary)</option>
+                                    <option value="logreg">Logistic Regression (L2)</option>
+                                    <option value="svm">Linear SVM (One-vs-Rest)</option>
+                                    <option value="cnb">Complement Naive Bayes</option>
+                                    <option value="mnb">Multinomial Naive Bayes</option>
+                                </select>
+                            </div>
+
+                            <textarea class="analyzer-textarea" id="analyzer-input" placeholder="Enter any customer review here...">The screen is sharp, the battery lasts all day, and the laptop runs smoothly. Excellent quality and great value.</textarea>
+
+                            <div class="preset-chips" id="preset-chips">
+                                <button class="preset-chip" data-text="Absolutely love this laptop! The screen clarity is crisp, battery lasts all day, and it doesn't overheat at all. Worth every penny! 👍">Enthusiastic Positive</button>
+                                <button class="preset-chip" data-text="The sound is clear and immersive, noise cancellation works perfectly, and the connection stays stable. I'm very happy with this purchase.">Clear Positive</button>
+                                <button class="preset-chip" data-text="The display is sharp and the keyboard is comfortable, but the webcam is poor and the speakers sound weak. It works for basic tasks, but the pros and cons balance out.">Mixed Neutral</button>
+                                <button class="preset-chip" data-text="Total waste of money! Battery drains in an hour, software crashes constantly, and customer support never replied. &lt;br/&gt; :( https://help.example/rma">Harsh Negative + Noise</button>
+                                <button class="preset-chip" data-text="Not waterproof as claimed, not durable, and definitely won't buy from this brand again.">Multi-Negation Negative</button>
+                            </div>
+
+                            <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+                                <span style="font-size:12px; color:var(--text-muted);" id="analyzer-token-count">Live inference updates automatically</span>
+                                <button class="btn btn-primary" id="btn-run-analyze">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                    <span>Classify &amp; Explain</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Prediction Output -->
+                        <div class="card" id="analyzer-result-card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Final Sentiment</div>
+                                    <div class="card-desc" id="analyzer-model-label">Active model: —</div>
+                                </div>
+                                <span class="pill pill-pos" id="analyzer-verdict-pill">POSITIVE</span>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:18px; margin-bottom:18px;">
+                                <div id="analyzer-confidence-ring" style="width:94px; height:94px; flex-shrink:0;"></div>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="margin-bottom:10px;" id="prob-neu-row">
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <span style="color:var(--pos); font-weight:600;">Positive</span>
+                                            <span class="font-mono" id="prob-pos-txt">0.0%</span>
+                                        </div>
+                                        <div class="bar-track"><div class="bar-fill bar-pos" id="prob-pos-bar" style="width:0%"></div></div>
+                                    </div>
+                                    <div style="margin-bottom:10px;">
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <span style="color:var(--neu); font-weight:600;">Neutral</span>
+                                            <span class="font-mono" id="prob-neu-txt">0.0%</span>
+                                        </div>
+                                        <div class="bar-track"><div class="bar-fill bar-neu" id="prob-neu-bar" style="width:0%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                                            <span style="color:var(--neg); font-weight:600;">Negative</span>
+                                            <span class="font-mono" id="prob-neg-txt">0.0%</span>
+                                        </div>
+                                        <div class="bar-track"><div class="bar-fill bar-neg" id="prob-neg-bar" style="width:0%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-desc" id="analyzer-classifier-note" style="margin:-6px 0 16px;">The verdict is one predicted label. Mixed reviews with balanced pros and cons are classified as Neutral.</div>
+
+                            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">
+                                Top Contributing Terms (Model Weight &times; TF-IDF)
+                            </div>
+                            <div class="contrib-list" id="analyzer-contrib-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Pipeline Trace -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Step-by-Step Text Preprocessing Trace</div>
+                                <div class="card-desc">Inspect how raw review text is transformed before entering the classifier</div>
+                            </div>
+                            <span class="pill pill-cyan">6 NLP Stages</span>
+                        </div>
+                        <div class="pipeline-stages" id="analyzer-pipeline-stages"></div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     TAB 3: PREPROCESSING & FEATURE LAB
+                     ========================================================= -->
+                <section class="tab-panel" id="tab-preprocessing">
+                    <div class="grid-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Pipeline Hyperparameters &amp; Toggles</div>
+                                    <div class="card-desc">Experiment with ablation settings and retrain all 4 models live</div>
+                                </div>
+                                <span class="pill pill-indigo">Interactive Lab</span>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <div style="font-weight:600;">Negation-Safe Stopword Removal</div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Filters filler words while preserving <em>not, never, no, without</em></div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="cfg-stopwords" checked /><span class="slider"></span></label>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <div style="font-weight:600;">Porter Stemming</div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Reduces inflected words (e.g., <em>disappointing &rarr; disappoint</em>)</div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="cfg-stemming" checked /><span class="slider"></span></label>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <div style="font-weight:600;">Negation Scope Tagging (<code>NOT_</code>)</div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Tags up to 2 post-negation tokens within clause boundaries</div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="cfg-negation" checked /><span class="slider"></span></label>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <div style="font-weight:600;">Bigrams (1,2 N-grams)</div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Captures two-word phrases like <em>worth_money</em>, <em>customer_support</em></div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="cfg-bigrams" checked /><span class="slider"></span></label>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div>
+                                    <div style="font-weight:600;">Sublinear TF Scaling (1 + log tf)</div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Dampens repeated term frequency spikes with L2 norm</div>
+                                </div>
+                                <label class="switch"><input type="checkbox" id="cfg-sublinear" checked /><span class="slider"></span></label>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px;">
+                                <div>
+                                    <label style="display:block; font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">Train / Test Split</label>
+                                    <select class="select-input" id="cfg-split" style="width:100%;">
+                                        <option value="0.2" selected>80% Train / 20% Test</option>
+                                        <option value="0.25">75% Train / 25% Test</option>
+                                        <option value="0.3">70% Train / 30% Test</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">Min Doc Freq (min_df)</label>
+                                    <select class="select-input" id="cfg-mindf" style="width:100%;">
+                                        <option value="1">min_df = 1</option>
+                                        <option value="2" selected>min_df = 2</option>
+                                        <option value="3">min_df = 3</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;">NB Alpha (&alpha;)</label>
+                                    <select class="select-input" id="cfg-alpha" style="width:100%;">
+                                        <option value="0.2">&alpha; = 0.2</option>
+                                        <option value="0.5">&alpha; = 0.5</option>
+                                        <option value="1.0" selected>&alpha; = 1.0 (Laplace)</option>
+                                        <option value="2.0">&alpha; = 2.0</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                                <button class="btn btn-primary" id="btn-apply-pipeline">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                    <span>Apply &amp; Retrain All Models</span>
+                                </button>
+                                <span id="lab-delta-info" style="font-size:12.5px; color:var(--text-secondary);"></span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">TF-IDF Vocabulary &amp; Term Statistics</div>
+                                    <div class="card-desc">Top corpus terms ranked by Document Frequency and Smooth IDF weight</div>
+                                </div>
+                                <span class="pill pill-cyan" id="lab-vocab-pill">0 Terms</span>
+                            </div>
+                            <div class="table-wrap" style="max-height:390px; overflow-y:auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Term / N-Gram</th>
+                                            <th>Type</th>
+                                            <th>Doc Freq</th>
+                                            <th>Smooth IDF</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vocab-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Before vs After Corpus Sample -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Corpus Transformation Preview (Raw &rarr; Normalized &rarr; TF-IDF)</div>
+                                <div class="card-desc">Representative reviews from Positive, Neutral, and Negative classes</div>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>True Class</th>
+                                        <th>Raw Review Text</th>
+                                        <th>Preprocessed Tokens</th>
+                                        <th>Top TF-IDF Terms</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prep-preview-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     TAB 4: MODEL ARENA & EVALUATION
+                     ========================================================= -->
+                <section class="tab-panel" id="tab-models">
+                    <div class="card" style="margin-bottom:20px;">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Classifier Benchmark Leaderboard</div>
+                                <div class="card-desc">Evaluated on identical stratified test split with L2-normalized TF-IDF features</div>
+                            </div>
+                            <button class="btn btn-cyan btn-sm" id="btn-run-cv">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                <span>Run 5-Fold Cross-Validation</span>
+                            </button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Algorithm</th>
+                                        <th>Family</th>
+                                        <th>Test Acc</th>
+                                        <th>Macro Prec</th>
+                                        <th>Macro Recall</th>
+                                        <th>Macro F1</th>
+                                        <th>Weighted F1</th>
+                                        <th>Train (ms)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboard-body"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- 5-Fold CV Results Area (hidden until run or auto-shown) -->
+                        <div id="cv-results-box" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-subtle);"></div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Comparative Performance Chart</div>
+                                    <div class="card-desc">Accuracy vs. Macro F1 across all four text-mining models</div>
+                                </div>
+                            </div>
+                            <div class="chart-box" id="chart-model-comparison"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Interactive 3&times;3 Confusion Matrix</div>
+                                    <div class="card-desc">Click any matrix cell to inspect the actual test reviews in that bucket</div>
+                                </div>
+                                <select class="select-input" id="cm-model-select" aria-label="Select Model for Confusion Matrix">
+                                    <option value="logreg">Logistic Regression</option>
+                                    <option value="svm">Linear SVM</option>
+                                    <option value="cnb">Complement NB</option>
+                                    <option value="mnb">Multinomial NB</option>
+                                </select>
+                            </div>
+                            <div id="confusion-matrix-box"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Per-Class Precision, Recall &amp; F1-Score</div>
+                                    <div class="card-desc" id="perclass-model-subtitle">Selected model breakdown</div>
+                                </div>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Sentiment Class</th>
+                                            <th>Precision</th>
+                                            <th>Recall</th>
+                                            <th>F1-Score</th>
+                                            <th>Support</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perclass-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Top Discriminative Features Learned</div>
+                                    <div class="card-desc">Highest contrast unigrams &amp; bigrams per sentiment polarity</div>
+                                </div>
+                            </div>
+                            <div id="top-features-box"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     TAB 5: DATASET EXPLORER
+                     ========================================================= -->
+                <section class="tab-panel" id="tab-dataset">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Customer Reviews Explorer</div>
+                                <div class="card-desc">Inspect all reviews, model predictions, confidence scores, and misclassifications — or upload your own CSV</div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <label class="btn btn-cyan btn-sm" style="cursor:pointer;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>Upload Custom CSV</span>
+                                    <input type="file" id="csv-upload-input" accept=".csv" style="display:none;" />
+                                </label>
+                                <button class="btn btn-sm" id="btn-reset-dataset">Reset Default (600)</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                            <input type="text" class="text-input" id="ds-search" placeholder="Search review text or product..." style="flex:1; min-width:210px;" />
+                            <select class="select-input" id="ds-filter-cat">
+                                <option value="all">All Categories</option>
+                            </select>
+                            <select class="select-input" id="ds-filter-true">
+                                <option value="all">All True Sentiments</option>
+                                <option value="positive">Positive</option>
+                                <option value="neutral">Neutral</option>
+                                <option value="negative">Negative</option>
+                            </select>
+                            <select class="select-input" id="ds-filter-status">
+                                <option value="all">All Predictions</option>
+                                <option value="correct">Correct Only</option>
+                                <option value="misclassified">Misclassified Only</option>
+                            </select>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Category</th>
+                                        <th>Product</th>
+                                        <th>Rating</th>
+                                        <th>Review Text</th>
+                                        <th>True</th>
+                                        <th>Predicted</th>
+                                        <th>Split</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataset-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; flex-wrap:wrap; gap:10px;">
+                            <span style="font-size:12.5px; color:var(--text-secondary);" id="ds-pagination-info">Showing 0 of 0</span>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-sm" id="ds-prev-page">Previous</button>
+                                <button class="btn btn-sm" id="ds-next-page">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Confusion Matrix Cell Inspection Modal -->
+    <div class="modal-backdrop" id="cm-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <div class="card-title" id="cm-modal-title">Cell Inspection</div>
+                    <div class="card-desc" id="cm-modal-subtitle">Test samples in this confusion matrix cell</div>
+                </div>
+                <button class="btn btn-sm" id="cm-modal-close">Close</button>
+            </div>
+            <div class="modal-body" id="cm-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="pulse-dot"></span>
+        <span id="toast-msg">Models retrained</span>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="js/dataset.js"></script>
+    <script src="js/preprocessor.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/pretrained_sentiment_model.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
